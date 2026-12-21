@@ -17,6 +17,7 @@ QUOTE_HEADERS = [
 OUTLOOK_SENT = re.compile(r"^\s*(Sent|Enviado|Date|Fecha|Gesendet)\s*:", re.I)
 SIGNATURE_START = [
     re.compile(r"^--\s*$"),
+    re.compile(r"^\s*[*=_]{10,}\s*$"),  # banner lines that open disclaimers
     re.compile(r"^\s*(Sent from my|Enviado desde mi|Get Outlook for|Obtener Outlook para)\b", re.I),
     re.compile(r"^\s*(CONFIDENTIALITY|This (e-?mail|message) (and any|is intended|contains)|AVISO DE CONFIDENCIALIDAD|Este (correo|mensaje) (es|y sus|contiene))", re.I),
 ]
