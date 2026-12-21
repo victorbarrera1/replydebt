@@ -66,13 +66,24 @@ def text(owed: list[Debt], waiting: list[Debt], color: bool = False, limit: int 
 
 
 def markdown(owed: list[Debt], waiting: list[Debt], limit: int = 50) -> str:
-    out = ["# Emails waiting for your reply", "", "| Waiting | From | Subject | What they asked |", "|---|---|---|---|"]
+    out = [
+        "# Emails waiting for your reply",
+        "",
+        "| Waiting | From | Subject | What they asked |",
+        "|---|---|---|---|",
+    ]
     for debt in owed[:limit]:
         ask = "<br>".join(a.replace("|", "\\|") for a in debt.asks[:2]) or "—"
         subject = debt.thread.subject.replace("|", "\\|")
         out.append(f"| {age(debt.days)} | {debt.who} | {subject} | {ask} |")
     if waiting:
-        out += ["", "## Your questions without an answer", "", "| Waiting | To | Subject | You asked |", "|---|---|---|---|"]
+        out += [
+            "",
+            "## Your questions without an answer",
+            "",
+            "| Waiting | To | Subject | You asked |",
+            "|---|---|---|---|",
+        ]
         for debt in waiting[:limit]:
             ask = "<br>".join(a.replace("|", "\\|") for a in debt.asks[:2])
             subject = debt.thread.subject.replace("|", "\\|")

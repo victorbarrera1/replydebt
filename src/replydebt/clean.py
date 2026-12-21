@@ -8,7 +8,9 @@ import re
 QUOTE_HEADERS = [
     re.compile(r"^\s*On .{4,120}(wrote|escribió|a écrit|schrieb)\s*:?\s*$", re.I),
     re.compile(r"^\s*El .{4,120}escribió\s*:?\s*$", re.I),
-    re.compile(r"^\s*-{2,}\s*(Original Message|Mensaje original|Forwarded message|Mensaje reenviado)\s*-{2,}", re.I),
+    re.compile(
+        r"^\s*-{2,}\s*(Original Message|Mensaje original|Forwarded message|Mensaje reenviado)\s*-{2,}", re.I
+    ),
     re.compile(r"^\s*_{10,}\s*$"),  # Outlook separator
     re.compile(r"^\s*(From|De|Von)\s*:\s*.+$", re.I),  # Outlook header block; checked with Sent/Enviado below
     re.compile(r"^\s*Begin forwarded message\s*:?", re.I),
@@ -19,7 +21,10 @@ SIGNATURE_START = [
     re.compile(r"^--\s*$"),
     re.compile(r"^\s*[*=_]{10,}\s*$"),  # banner lines that open disclaimers
     re.compile(r"^\s*(Sent from my|Enviado desde mi|Get Outlook for|Obtener Outlook para)\b", re.I),
-    re.compile(r"^\s*(CONFIDENTIALITY|This (e-?mail|message) (and any|is intended|contains)|AVISO DE CONFIDENCIALIDAD|Este (correo|mensaje) (es|y sus|contiene))", re.I),
+    re.compile(
+        r"^\s*(CONFIDENTIALITY|This (e-?mail|message) (and any|is intended|contains)|AVISO DE CONFIDENCIALIDAD|Este (correo|mensaje) (es|y sus|contiene))",
+        re.I,
+    ),
 ]
 CLOSINGS = re.compile(
     r"^\s*(thanks|thank you|many thanks|best|best regards|regards|kind regards|cheers|saludos|"

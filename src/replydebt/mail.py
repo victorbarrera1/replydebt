@@ -179,7 +179,9 @@ def read(path: str | Path) -> Iterator[Mail]:
             yield from read(sub)
         return
     for child in sorted(path.rglob("*")):
-        if child.is_file() and not any(part in ("cur", "new", "tmp") for part in child.relative_to(path).parts[:-1]):
+        if child.is_file() and not any(
+            part in ("cur", "new", "tmp") for part in child.relative_to(path).parts[:-1]
+        ):
             yield from read(child)
         elif child.is_dir() and (child / "cur").is_dir() and (child / "new").is_dir():
             yield from read(child)

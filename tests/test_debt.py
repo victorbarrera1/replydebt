@@ -44,7 +44,9 @@ def test_min_days(mbox_path):
 
 def test_guess_me_from_gmail_labels_or_recipients(mbox_path):
     assert guess_me(mails(mbox_path)) == ["vic@acme.com"]
-    sent = from_message(make("me@x.com", "a@x.com", "Hi", "x", 1, "s1", headers={"X-Gmail-Labels": "Sent,Opened"}))
+    sent = from_message(
+        make("me@x.com", "a@x.com", "Hi", "x", 1, "s1", headers={"X-Gmail-Labels": "Sent,Opened"})
+    )
     assert guess_me([sent]) == ["me@x.com"]
 
 

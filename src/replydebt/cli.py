@@ -76,7 +76,9 @@ def main(argv: list[str] | None = None) -> int:
             sys.stdout.write(report.brief(waiting if args.waiting else owed, me, limit=limit))
         else:
             if args.waiting:
-                sys.stdout.write(report.text([], waiting, color=report.use_color(), limit=args.limit).split("\n", 1)[1])
+                sys.stdout.write(
+                    report.text([], waiting, color=report.use_color(), limit=args.limit).split("\n", 1)[1]
+                )
             else:
                 sys.stdout.write(report.text(owed, waiting, color=report.use_color(), limit=args.limit))
     except BrokenPipeError:

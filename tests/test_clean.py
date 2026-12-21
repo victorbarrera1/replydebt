@@ -28,7 +28,9 @@ def test_inline_quotes_skipped_reply_below_kept():
 
 
 def test_asks_questions_and_requests():
-    text = "Hi Vic,\n\nWe got the draft. Can you send the updated\nquote by Friday?\nAlso please check the logo."
+    text = (
+        "Hi Vic,\n\nWe got the draft. Can you send the updated\nquote by Friday?\nAlso please check the logo."
+    )
     assert asks(text) == ["Can you send the updated quote by Friday?", "Also please check the logo."]
 
 

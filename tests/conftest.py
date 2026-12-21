@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import mailbox
+from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
 from email.utils import format_datetime
-from datetime import datetime, timedelta, timezone
 
 import pytest
 
@@ -47,21 +47,58 @@ def inbox() -> list[EmailMessage]:
     me = "Vic <vic@acme.com>"
     return [
         # 1. Client asks a question, no reply yet -> owed
-        make("Laura Pérez <laura@client.cl>", me, "Quote for the website",
-             "Hi Vic,\n\nCan you send the updated quote by Friday?\nWe need it for the board.\n\nThanks,\nLaura",
-             5, "q1"),
+        make(
+            "Laura Pérez <laura@client.cl>",
+            me,
+            "Quote for the website",
+            "Hi Vic,\n\nCan you send the updated quote by Friday?\nWe need it for the board.\n\nThanks,\nLaura",
+            5,
+            "q1",
+        ),
         # 2. Ana asked, you replied -> not owed
         make("Ana <ana@acme.com>", me, "Logo files", "Do you have the SVG of the logo?", 4, "l1"),
-        make(me, "Ana <ana@acme.com>", "Re: Logo files", "Sure, attached.\n\nOn Tue, Ana wrote:\n> Do you have the SVG?", 3, "l2", "l1"),
+        make(
+            me,
+            "Ana <ana@acme.com>",
+            "Re: Logo files",
+            "Sure, attached.\n\nOn Tue, Ana wrote:\n> Do you have the SVG?",
+            3,
+            "l2",
+            "l1",
+        ),
         # 3. Newsletter -> ignored
-        make("Deals <news@shop.com>", me, "50% off!", "Big sale. Unsubscribe here.", 1, "n1",
-             headers={"List-Unsubscribe": "<mailto:x@shop.com>"}),
+        make(
+            "Deals <news@shop.com>",
+            me,
+            "50% off!",
+            "Big sale. Unsubscribe here.",
+            1,
+            "n1",
+            headers={"List-Unsubscribe": "<mailto:x@shop.com>"},
+        ),
         # 4. You asked Ben, he never answered -> waiting on them
-        make(me, "Ben <ben@partner.io>", "Contract draft", "Ben, could you review the contract and let me know?", 9, "c1"),
+        make(
+            me,
+            "Ben <ben@partner.io>",
+            "Contract draft",
+            "Ben, could you review the contract and let me know?",
+            9,
+            "c1",
+        ),
         # 5. You are only in Cc -> skipped unless --cc
-        make("Carla <carla@acme.com>", "Dan <dan@acme.com>", "Offsite", "Dan, can you book the room?", 2, "o1", cc=me),
+        make(
+            "Carla <carla@acme.com>",
+            "Dan <dan@acme.com>",
+            "Offsite",
+            "Dan, can you book the room?",
+            2,
+            "o1",
+            cc=me,
+        ),
         # 6. FYI with no question, sent to you -> owed but low priority
-        make("Tom <tom@acme.com>", me, "Q1 numbers", "FYI, the Q1 numbers are in the shared folder.", 1, "f1"),
+        make(
+            "Tom <tom@acme.com>", me, "Q1 numbers", "FYI, the Q1 numbers are in the shared folder.", 1, "f1"
+        ),
     ]
 
 

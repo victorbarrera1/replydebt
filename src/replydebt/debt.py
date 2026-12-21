@@ -80,7 +80,9 @@ def threads(mails: list[Mail]) -> list[Thread]:
 
 def guess_me(mails: list[Mail]) -> list[str]:
     """Your addresses: senders of Gmail 'Sent' messages, else the most common recipient."""
-    sent = Counter(m.sender for m in mails if any(label.lower() in ("sent", "enviados") for label in m.labels))
+    sent = Counter(
+        m.sender for m in mails if any(label.lower() in ("sent", "enviados") for label in m.labels)
+    )
     if sent:
         return [sent.most_common(1)[0][0]]
     received = Counter(r for m in mails if not m.automated for r in m.to)
