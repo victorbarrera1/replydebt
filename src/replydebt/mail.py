@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 AUTOMATED_SENDER = re.compile(
-    r"(no[-_.]?reply|do[-_.]?not[-_.]?reply|notifications?@|mailer-daemon|postmaster@|bounce|"
+    r"(no[-_.]?reply|unsubscribe|do[-_.]?not[-_.]?reply|notifications?@|mailer-daemon|postmaster@|bounce|"
     r"newsletter|news@|info@|alerts?@|updates?@|billing@|support@.*zendesk|calendar-notification)",
     re.I,
 )
