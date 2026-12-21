@@ -66,7 +66,9 @@ REQUEST = re.compile(
 )
 NOT_AN_ASK = re.compile(
     r"\b(please (find|see) (the )?(attached|enclosed|below)|enclosed please find|attached (please find|is|are)|"
-    r"please note|please be advised|adjunto (te )?env[ií]o|te adjunto|se adjunta)\b",
+    r"(let me know|feel free to (contact|reach out|call)( me)?|do not hesitate to contact( me)?) if you have any (questions|comments)|"
+    r"if you have any (questions|comments)|si tienes (alguna )?duda|cualquier duda|"
+    r"please note|please be advised|please (excuse|forgive)|disculpa|perd[oó]n|adjunto (te )?env[ií]o|te adjunto|se adjunta)\b",
     re.I,
 )
 SALUTATION = re.compile(
@@ -90,7 +92,11 @@ def asks(text: str, limit: int = 3) -> list[str]:
         sentence = " ".join(sentence.split())
         sentence = re.sub(r"^(\[image\]\s*)+|^<<[^>]*>>\s*", "", sentence, flags=re.I)
         sentence = SALUTATION.sub("", sentence)
-        if len(sentence) < 6 or len(sentence) > 400 or (NOT_AN_ASK.search(sentence) and not sentence.endswith("?")):
+        # mail clients that lost their encoding turn spaces into "?": "format.? I did"
+        sentence = re.sub(r"(?<=[.!,;:])\?+|\s+\?+(?=\s|$)|\?{2,}", "", sentence).strip()
+        if len(sentence) < 6 or len(sentence) > 400:
+            continue
+        if NOT_AN_ASK.search(sentence) and not sentence.endswith("?"):
             continue
         if sentence.endswith("?") or REQUEST.search(sentence):
             if sentence not in found:
