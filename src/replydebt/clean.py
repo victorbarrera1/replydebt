@@ -8,7 +8,9 @@ import re
 QUOTE_HEADERS = [
     re.compile(r"^\s*On .{4,120}(wrote|escribió|a écrit|schrieb)\s*:?\s*$", re.I),
     re.compile(r"^\s*El .{4,120}escribió\s*:?\s*$", re.I),
-    re.compile(r"^\s*-{2,}\s*(Original Message|Mensaje original|Forwarded message|Mensaje reenviado)\s*-{2,}", re.I),
+    re.compile(
+        r"^\s*-{2,}\s*(Original Message|Mensaje original|Forwarded message|Mensaje reenviado)\s*-{2,}", re.I
+    ),
     re.compile(r"^\s*_{10,}\s*$"),  # Outlook separator
     re.compile(r"^\s*(From|De|Von)\s*:\s*.+$", re.I),  # Outlook header block; checked with Sent/Enviado below
     re.compile(r"^\s*Begin forwarded message\s*:?", re.I),
@@ -17,8 +19,12 @@ QUOTE_HEADERS = [
 OUTLOOK_SENT = re.compile(r"^\s*(Sent|Enviado|Date|Fecha|Gesendet)\s*:", re.I)
 SIGNATURE_START = [
     re.compile(r"^--\s*$"),
+    re.compile(r"^\s*[*=_]{10,}\s*$"),  # banner lines that open disclaimers
     re.compile(r"^\s*(Sent from my|Enviado desde mi|Get Outlook for|Obtener Outlook para)\b", re.I),
-    re.compile(r"^\s*(CONFIDENTIALITY|This (e-?mail|message) (and any|is intended|contains)|AVISO DE CONFIDENCIALIDAD|Este (correo|mensaje) (es|y sus|contiene))", re.I),
+    re.compile(
+        r"^\s*(CONFIDENTIALITY|This (e-?mail|message) (and any|is intended|contains)|AVISO DE CONFIDENCIALIDAD|Este (correo|mensaje) (es|y sus|contiene))",
+        re.I,
+    ),
 ]
 CLOSINGS = re.compile(
     r"^\s*(thanks|thank you|many thanks|best|best regards|regards|kind regards|cheers|saludos|"
@@ -66,7 +72,9 @@ REQUEST = re.compile(
 )
 NOT_AN_ASK = re.compile(
     r"\b(please (find|see) (the )?(attached|enclosed|below)|enclosed please find|attached (please find|is|are)|"
-    r"please note|please be advised|adjunto (te )?env[ií]o|te adjunto|se adjunta)\b",
+    r"(let me know|feel free to (contact|reach out|call)( me)?|do not hesitate to contact( me)?) if you have any (questions|comments)|"
+    r"if you have any (questions|comments)|si tienes (alguna )?duda|cualquier duda|"
+    r"please note|please be advised|please (excuse|forgive)|disculpa|perd[oó]n|adjunto (te )?env[ií]o|te adjunto|se adjunta)\b",
     re.I,
 )
 SALUTATION = re.compile(
@@ -90,7 +98,11 @@ def asks(text: str, limit: int = 3) -> list[str]:
         sentence = " ".join(sentence.split())
         sentence = re.sub(r"^(\[image\]\s*)+|^<<[^>]*>>\s*", "", sentence, flags=re.I)
         sentence = SALUTATION.sub("", sentence)
-        if len(sentence) < 6 or len(sentence) > 400 or (NOT_AN_ASK.search(sentence) and not sentence.endswith("?")):
+        # mail clients that lost their encoding turn spaces into "?": "format.? I did"
+        sentence = re.sub(r"(?<=[.!,;:])\?+|\s+\?+(?=\s|$)|\?{2,}", "", sentence).strip()
+        if len(sentence) < 6 or len(sentence) > 400:
+            continue
+        if NOT_AN_ASK.search(sentence) and not sentence.endswith("?"):
             continue
         if sentence.endswith("?") or REQUEST.search(sentence):
             if sentence not in found:

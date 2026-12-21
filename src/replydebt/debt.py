@@ -20,7 +20,7 @@ class Thread:
 
     @property
     def subject(self) -> str:
-        return next((m.subject for m in self.messages if m.subject), "(no subject)")
+        return next((m.subject for m in self.messages if m.topic), "(no subject)")
 
 
 @dataclass
@@ -80,7 +80,9 @@ def threads(mails: list[Mail]) -> list[Thread]:
 
 def guess_me(mails: list[Mail]) -> list[str]:
     """Your addresses: senders of Gmail 'Sent' messages, else the most common recipient."""
-    sent = Counter(m.sender for m in mails if any(label.lower() in ("sent", "enviados") for label in m.labels))
+    sent = Counter(
+        m.sender for m in mails if any(label.lower() in ("sent", "enviados") for label in m.labels)
+    )
     if sent:
         return [sent.most_common(1)[0][0]]
     received = Counter(r for m in mails if not m.automated for r in m.to)
@@ -156,6 +158,7 @@ def find(
             + (1.0 if known else 0.0)
             + (1.0 if any(m.sender in mine for m in thread.messages) else 0.0)
             + min((days or 0) / 7, 3.0)
+            - (4.0 if (days or 0) > 90 else 0.0)  # after three months it is probably settled elsewhere
         )
         reasons = []
         if questions:
@@ -168,6 +171,8 @@ def find(
             reasons.append("you are only in Cc")
         if known:
             reasons.append("you have written to them before")
+        if (days or 0) > 90:
+            reasons.append("older than 3 months")
         owed.append(
             Debt(
                 thread=thread,
@@ -183,5 +188,5 @@ def find(
             )
         )
     owed.sort(key=lambda d: (-d.score, -(d.days or 0)))
-    waiting.sort(key=lambda d: -(d.days or 0))
+    waiting.sort(key=lambda d: d.days or 0)  # the freshest unanswered questions matter most
     return owed, waiting
