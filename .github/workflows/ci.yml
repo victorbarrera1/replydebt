@@ -1,0 +1,39 @@
+name: ci
+
+# Runs only when started by hand (Actions > ci > Run workflow), to save GitHub Actions minutes.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: tests (py${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m pytest -q
+      - run: ruff check . && ruff format --check .
+        if: matrix.python == '3.13'
+
+  example:
+    name: inbox example
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install .
+      - name: The example inbox has four emails waiting
+        working-directory: examples/inbox
+        run: replydebt inbox.mbox --me sam@northwind.dev --now 2026-12-21 | grep -q "^4 emails wait for your reply"
