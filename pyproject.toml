@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "replydebt"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Find the emails waiting for your reply in an mbox, Maildir or .eml folder, and turn them into a brief your AI assistant can draft replies from."
 readme = "README.md"
 requires-python = ">=3.10"
